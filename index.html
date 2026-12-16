@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en" class="wa-theme-default wa-palette-default wa-brand-green wa-light" data-webawesome="vendor/webawesome">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="A quiz night assistant for the host: prepare trivia and music categories, play the clips and keep the scores.">
+  <title>Quizzaiolo</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🍕</text></svg>">
+  <link rel="stylesheet" href="vendor/webawesome/styles/webawesome.css">
+  <link rel="stylesheet" href="css/theme.css">
+  <link rel="stylesheet" href="css/app.css">
+  <script type="module" src="js/main.js"></script>
+</head>
+<body>
+  <header class="toolbar wa-cluster wa-gap-s">
+    <h1 class="wa-heading-m">Quizzaiolo</h1>
+    <div class="wa-cluster wa-gap-2xs" role="group" aria-label="Mode">
+      <wa-button data-mode="prepare" size="s">Prepare</wa-button>
+      <wa-button data-mode="play" size="s">Play</wa-button>
+    </div>
+    <div class="toolbar-actions wa-cluster wa-gap-2xs">
+      <input id="import-file" type="file" accept=".quizzaiolo" hidden>
+      <wa-button id="import" appearance="plain" size="s" title="Add the categories of a .quizzaiolo file to this quiz">
+        <wa-icon slot="start" name="file-import"></wa-icon>
+        Import
+      </wa-button>
+      <wa-button id="export" appearance="plain" size="s" title="Save all categories and their audio to one file">
+        <wa-icon slot="start" name="file-export"></wa-icon>
+        Export
+      </wa-button>
+      <wa-button id="theme" appearance="plain" size="s">
+        <wa-icon name="moon" label="Switch to dark mode"></wa-icon>
+      </wa-button>
+    </div>
+  </header>
+
+  <wa-callout id="notice" variant="danger" role="alert" hidden>
+    <wa-icon slot="icon" name="circle-exclamation"></wa-icon>
+    <span id="notice-text"></span>
+  </wa-callout>
+
+  <main id="view"></main>
+</body>
+</html>
