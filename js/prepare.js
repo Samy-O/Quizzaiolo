@@ -1,6 +1,7 @@
 // The Prepare view: create categories and fill them with questions or tracks.
 
-import { DEFAULT_CLIP_SECONDS, formatTime, guessTrack, move, newCategory, newId, parseTime } from "./model.js";
+import { DEFAULT_FADE_OUT_DURATION, formatTime, guessTrack, move, newCategory, newId, parseTime } from "./model.js";
+import { cancelFade, fadeOut, isFading } from "./fade.js";
 import { deleteFile, getFile, putFile } from "./store.js";
 import { confirmDialog, formDialog, h, icon, iconButton } from "./ui.js";
 
@@ -72,6 +73,7 @@ function renderCategory(app, category) {
         {},
         h("h2", { class: "wa-heading-l" }, category.name),
         h("span", { class: "wa-caption-m" }, `${TYPE_LABEL[category.type]} · ${itemCount(category)}`),
+        category.type === "music" && category.description && h("p", { class: "wa-caption-m" }, category.description),
       ),
       h(
         "div",
@@ -102,7 +104,11 @@ function renderItem(app, category, item, position) {
   const music = category.type === "music";
   const name = music ? item.title : item.question;
   const details = music
-    ? [item.artist, `${formatTime(item.start)} to ${item.end === null ? "the end" : formatTime(item.end)}`]
+    ? [
+        item.artist,
+        item.answer && `Answer: ${item.answer}`,
+        `${formatTime(item.start)} to ${item.end === null ? "the end" : formatTime(item.end)}`,
+      ]
         .filter(Boolean)
         .join(" · ")
     : item.answer;
@@ -114,7 +120,19 @@ function renderItem(app, category, item, position) {
     "li",
     {},
     h("span", { class: "number" }, String(position + 1)),
-    h("div", { class: "grow" }, h("div", {}, name), h("div", { class: "wa-caption-m" }, details)),
+    h(
+      "div",
+      { class: "grow" },
+      h(
+        "div",
+        {},
+        name,
+        music &&
+          !item.fileId &&
+          h("span", { title: "Audio track missing" }, icon("circle-exclamation", { label: "Audio track missing" })),
+      ),
+      h("div", { class: "wa-caption-m" }, details),
+    ),
     iconButton("arrow-up", `Move up: ${name}`, () => shift(-1), {
       "data-key": `up-${item.id}`,
       disabled: position === 0,
@@ -138,18 +156,28 @@ function renderItem(app, category, item, position) {
 
 function addCategory(app) {
   const name = h("wa-input", { label: "Name", required: true, autofocus: true, autocomplete: "off" });
+  const description = h("wa-textarea", { label: "Description (music categories)", rows: 2, resize: "auto" });
+  description.hidden = true;
   const type = h(
     "wa-radio-group",
-    { label: "Type", value: "trivia", orientation: "horizontal" },
+    {
+      label: "Type",
+      value: "trivia",
+      orientation: "horizontal",
+      onchange: () => {
+        description.hidden = type.value !== "music";
+      },
+    },
     Object.entries(TYPE_LABEL).map(([value, label]) => h("wa-radio", { value, appearance: "button" }, label)),
   );
   formDialog({
     label: "New category",
-    body: [name, type],
+    body: [name, type, description],
     actions: h("wa-button", { type: "submit", variant: "brand" }, "Create"),
     onsubmit: () => {
       if (!name.value.trim()) return false;
       const category = newCategory(name.value.trim(), type.value);
+      if (category.type === "music") category.description = description.value.trim();
       app.state.categories.push(category);
       selectedId = category.id;
       navigator.storage?.persist?.(); // ask the browser not to clear the quiz when disk space is low
@@ -160,13 +188,18 @@ function addCategory(app) {
 
 function renameCategory(app, category) {
   const name = h("wa-input", { label: "Name", value: category.name, required: true, autofocus: true, autocomplete: "off" });
+  const description =
+    category.type === "music"
+      ? h("wa-textarea", { label: "Description", value: category.description ?? "", rows: 2, resize: "auto" })
+      : null;
   formDialog({
     label: "Rename category",
-    body: name,
+    body: [name, description],
     actions: h("wa-button", { type: "submit", variant: "brand" }, "Save"),
     onsubmit: () => {
       if (!name.value.trim()) return false;
       category.name = name.value.trim();
+      if (description) category.description = description.value.trim();
       return app.commit();
     },
   });
@@ -253,7 +286,7 @@ function addTracksButton(app, category) {
             fileId,
             fileName: file.name,
             start: 0,
-            end: DEFAULT_CLIP_SECONDS,
+            end: null,
           });
         }
       });
@@ -276,6 +309,7 @@ function addTracksButton(app, category) {
 async function editTrack(app, item) {
   const title = h("wa-input", { label: "Title", value: item.title, required: true, autofocus: true, autocomplete: "off" });
   const artist = h("wa-input", { label: "Artist", value: item.artist, autocomplete: "off" });
+  const answer = h("wa-textarea", { label: "Answer (optional)", value: item.answer ?? "", rows: 2, resize: "auto" });
   const start = h("wa-input", { label: "Clip start", value: formatTime(item.start), autocomplete: "off" });
   const end = h("wa-input", {
     label: "Clip end",
@@ -289,6 +323,7 @@ async function editTrack(app, item) {
   let replacement = null;
 
   const show = (blob) => {
+    cancelFade(audio);
     if (audio.src) URL.revokeObjectURL(audio.src);
     if (blob) audio.src = URL.createObjectURL(blob);
     problem.textContent = blob ? "" : "The audio file is missing.";
@@ -320,16 +355,46 @@ async function editTrack(app, item) {
   };
 
   let previewEnd = null;
+  let previewing = false;
+  const previewFadeSeconds = () => {
+    const settings = app.state.parameters.fadeOut;
+    if (settings?.enabled === false) return 0;
+    return (settings?.duration ?? DEFAULT_FADE_OUT_DURATION) / 1000;
+  };
   audio.addEventListener("timeupdate", () => {
-    if (previewEnd === null || audio.currentTime < previewEnd) return;
+    if (!previewing || audio.paused) return;
+    const end = previewEnd ?? audio.duration;
+    if (!Number.isFinite(end)) return;
+    const remaining = end - audio.currentTime;
+    const fade = previewFadeSeconds();
+    if (remaining <= 0) {
+      previewing = false;
+      previewEnd = null;
+      cancelFade(audio);
+      audio.pause();
+    } else if (fade > 0 && remaining <= fade) {
+      if (!isFading(audio)) fadeOut(audio, remaining);
+    } else if (isFading(audio)) {
+      cancelFade(audio);
+    }
+  });
+  audio.addEventListener("ended", () => {
+    previewing = false;
     previewEnd = null;
-    audio.pause();
+    cancelFade(audio);
+  });
+  audio.addEventListener("pause", () => {
+    previewing = false;
+    previewEnd = null;
+    cancelFade(audio);
   });
   const preview = () => {
     const clip = readClip();
     if (!clip) return;
+    cancelFade(audio);
     audio.currentTime = clip.start;
     previewEnd = clip.end;
+    previewing = true;
     audio.play().catch(() => {});
   };
 
@@ -340,6 +405,7 @@ async function editTrack(app, item) {
     body: [
       title,
       artist,
+      answer,
       h("div", { class: "wa-cluster wa-gap-xs" }, fileName, picker, small("Replace file", () => picker.click())),
       audio,
       h("div", { class: "pair" }, start, end),
@@ -363,7 +429,7 @@ async function editTrack(app, item) {
         if (!stored) return false;
         Object.assign(item, { fileId, fileName: replacement.name });
       }
-      Object.assign(item, clip, { title: title.value.trim(), artist: artist.value.trim() });
+      Object.assign(item, clip, { title: title.value.trim(), artist: artist.value.trim(), answer: answer.value.trim() });
       await app.commit();
       if (replacement && oldFileId) await deleteFile(oldFileId);
     },

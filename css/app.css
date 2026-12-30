@@ -8,6 +8,7 @@ body {
 
 h1,
 h2,
+h3,
 p {
   margin: 0;
 }
@@ -142,7 +143,42 @@ audio {
   display: none;
 }
 
+/* Parameters */
+.parameters {
+  max-width: 44rem;
+}
+
+.volume-control {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 3rem;
+  gap: var(--wa-space-s);
+  align-items: center;
+}
+
+.volume-control wa-slider {
+  width: 100%;
+}
+
+.volume-value {
+  text-align: end;
+  font-variant-numeric: tabular-nums;
+}
+
 /* Play */
+.waiting-bar {
+  align-items: start;
+}
+
+.waiting-control {
+  align-items: flex-end;
+  max-width: 100%;
+}
+
+.waiting-control .problem {
+  max-width: 24rem;
+  text-align: end;
+}
+
 .card {
   padding: var(--wa-space-xl);
   border: 1px solid var(--wa-color-surface-border);

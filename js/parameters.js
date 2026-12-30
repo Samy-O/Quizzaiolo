@@ -1,0 +1,139 @@
+// The Parameters view: application-wide settings, starting with waiting music.
+
+import { newId } from "./model.js";
+import { deleteFile, putFile } from "./store.js";
+import { confirmDialog, h, icon, iconButton } from "./ui.js";
+
+export function renderParameters(app) {
+  const waiting = app.state.parameters.waitingMusic;
+  const fade = app.state.parameters.fadeOut;
+  const picker = h("input", {
+    type: "file",
+    accept: "audio/*",
+    multiple: true,
+    hidden: true,
+    onchange: async () => {
+      const files = [...picker.files];
+      picker.value = ""; // so the same files can be picked again
+      const added = [];
+      for (const file of files) {
+        const fileId = newId();
+        const stored = await app.attempt("Could not save waiting music", () => putFile(fileId, file));
+        if (stored) added.push({ fileId, fileName: file.name });
+      }
+      if (!added.length) return;
+      waiting.songs.push(...added);
+      await app.commit();
+    },
+  });
+
+  const volumeValue = h("span", { class: "wa-caption-m volume-value" }, `${Math.round(waiting.volume * 100)}%`);
+  const volume = h("wa-slider", {
+    label: "Waiting music volume",
+    min: 0,
+    max: 100,
+    step: 1,
+    value: Math.round(waiting.volume * 100),
+    "data-key": "waiting-volume",
+    oninput: () => {
+      waiting.volume = Number(volume.value) / 100;
+      volumeValue.textContent = `${volume.value}%`;
+    },
+    onchange: () => app.commit(),
+  });
+  const loop = h(
+    "wa-checkbox",
+    {
+      checked: waiting.loop,
+      "data-key": "waiting-loop",
+      onchange: () => {
+        waiting.loop = loop.checked;
+        return app.commit();
+      },
+    },
+    "Loop waiting music playlist",
+  );
+
+  const fadeEnabled = h(
+    "wa-checkbox",
+    {
+      checked: fade.enabled,
+      "data-key": "fade-enabled",
+      onchange: () => {
+        fade.enabled = fadeEnabled.checked;
+        fadeDuration.disabled = !fade.enabled;
+        return app.commit();
+      },
+    },
+    "Fade out music",
+  );
+  const fadeDurationValue = h("span", { class: "wa-caption-m volume-value" }, `${fade.duration} ms`);
+  const fadeDuration = h("wa-slider", {
+    label: "Fade out duration",
+    min: 0,
+    max: 5000,
+    step: 100,
+    value: fade.duration,
+    "data-key": "fade-duration",
+    oninput: () => {
+      fade.duration = Number(fadeDuration.value);
+      fadeDurationValue.textContent = `${fadeDuration.value} ms`;
+    },
+    onchange: () => app.commit(),
+  });
+  fadeDuration.disabled = !fade.enabled;
+
+  const songRows = waiting.songs.map((song) =>
+    h(
+      "div",
+      { class: "wa-cluster wa-gap-xs" },
+      h("span", { class: "grow" }, song.fileName || "Missing audio file"),
+      iconButton("trash", `Remove ${song.fileName}`, () => removeWaitingSong(app, waiting, song), { appearance: "plain" }),
+    ),
+  );
+
+  return h(
+    "section",
+    { class: "card parameters wa-stack wa-gap-l" },
+    h("h2", { class: "wa-heading-l" }, "Parameters"),
+    h(
+      "div",
+      { class: "wa-stack wa-gap-s" },
+      h("h3", { class: "wa-heading-m" }, icon("hourglass"), " Waiting music"),
+      h(
+        "p",
+        { class: "wa-caption-m" },
+        "Background music for breaks between questions. Choose one or more songs; they play in order, and looping repeats the playlist. Use the hourglass button in Play to start or pause it. Changes are saved automatically.",
+      ),
+      picker,
+      h("div", { class: "wa-stack wa-gap-2xs" }, songRows.length ? songRows : h("span", { class: "grow" }, "No audio files selected.")),
+      h(
+        "div",
+        { class: "wa-cluster wa-gap-xs" },
+        h(
+          "wa-button",
+          { appearance: "outlined", onclick: () => picker.click() },
+          icon("music", { slot: "start" }),
+          waiting.songs.length ? "Add songs" : "Choose audio",
+        ),
+      ),
+      h("div", { class: "volume-control" }, volume, volumeValue),
+      loop,
+      h("h3", { class: "wa-heading-m" }, icon("music"), " Music playback"),
+      fadeEnabled,
+      h("div", { class: "volume-control" }, fadeDuration, fadeDurationValue),
+    ),
+  );
+}
+
+function removeWaitingSong(app, waiting, song) {
+  confirmDialog("Remove waiting music", `Remove “${song.fileName}” from the waiting-music playlist?`, "Remove", async () => {
+    const index = waiting.songs.indexOf(song);
+    if (index < 0) return;
+    waiting.songs.splice(index, 1);
+    const saved = await app.commit();
+    if (saved && song.fileId && !waiting.songs.some((other) => other.fileId === song.fileId)) {
+      await app.attempt("Could not remove waiting music", () => deleteFile(song.fileId));
+    }
+  });
+}

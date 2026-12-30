@@ -1,24 +1,76 @@
 // The Play view: go through the quiz, play the clips and keep the scores.
 
-import { addPoints, emptyGame, newId, playlist, standings } from "./model.js";
+import { addPoints, emptyGame, newId, playlist, standings, waitingMusicSongs } from "./model.js";
 import * as player from "./player.js";
 import { TYPE_ICON } from "./prepare.js";
 import { confirmDialog, formDialog, h, icon, iconButton } from "./ui.js";
 
 export function renderPlay(app) {
+  player.configureFadeOut(app.state.parameters.fadeOut);
   const entries = playlist(app.state);
   if (!entries.length) {
     player.unload();
-    return h("p", { class: "empty" }, "Nothing to play yet. Add questions or tracks in Prepare.");
+    return h(
+      "div",
+      { class: "wa-stack wa-gap-m" },
+      waitingBar(app),
+      h("p", { class: "empty" }, "Nothing to play yet. Add questions or tracks in Prepare."),
+    );
   }
   const entry = currentEntry(app, entries);
   return h(
     "div",
-    { class: "columns play" },
-    renderOverview(app, entry),
-    renderEntry(app, entries, entry),
-    renderTeams(app, entry),
+    { class: "wa-stack wa-gap-m" },
+    waitingBar(app),
+    h(
+      "div",
+      { class: "columns play" },
+      renderOverview(app, entry),
+      renderEntry(app, entries, entry),
+      renderTeams(app, entry),
+    ),
   );
+}
+
+function waitingBar(app) {
+  return h(
+    "div",
+    { class: "wa-split waiting-bar" },
+    h("span", { class: "wa-caption-m" }, "Between questions"),
+    renderWaiting(app),
+  );
+}
+
+function renderWaiting(app) {
+  const settings = app.state.parameters.waitingMusic;
+  const hasSongs = waitingMusicSongs(settings).length > 0;
+  const problem = h("p", { class: "problem", role: "alert" });
+  const button = h(
+    "wa-button",
+    {
+      appearance: "outlined",
+      size: "s",
+      disabled: !hasSongs,
+      "aria-pressed": "false",
+      "data-key": "waiting-toggle",
+      onclick: () => player.toggleWaiting(),
+    },
+    icon("hourglass", { slot: "start" }),
+    "Waiting music",
+  );
+  const update = ({ playing, ready, loading, error }) => {
+    const label = playing ? "Pause waiting music" : "Play waiting music";
+    button.setAttribute("appearance", playing ? "accent" : "outlined");
+    button.setAttribute("aria-pressed", String(playing));
+    button.setAttribute("aria-label", label);
+    button.setAttribute("title", hasSongs ? label : "Choose waiting music in Parameters");
+    button.toggleAttribute("disabled", !hasSongs || loading || !ready);
+    problem.textContent = error;
+  };
+  player.onWaitingChange(update);
+  player.loadWaiting(settings);
+  update(player.waitingStatus());
+  return h("div", { class: "waiting-control wa-stack wa-gap-2xs" }, button, problem);
 }
 
 const currentEntry = (app, entries) => entries.find(({ item }) => item.id === app.state.game.current) ?? entries[0];
@@ -58,6 +110,7 @@ function renderOverview(app, current) {
           "div",
           { class: "wa-stack wa-gap-2xs" },
           h("h2", { class: "wa-heading-xs" }, icon(TYPE_ICON[category.type]), " ", category.name),
+          category.type === "music" && category.description && h("p", { class: "wa-caption-m" }, category.description),
           h(
             "div",
             { class: "wa-cluster wa-gap-2xs" },
@@ -90,9 +143,19 @@ function renderEntry(app, entries, entry) {
     "section",
     { class: "card wa-stack wa-gap-l" },
     h("span", { class: "wa-caption-m" }, `${category.name} · ${index + 1} of ${category.items.length}`),
+    music && category.description && h("p", { class: "wa-caption-m" }, category.description),
     music
       ? [
-          h("p", { class: "question" }, item.title, item.artist && h("span", { class: "artist" }, item.artist)),
+          h(
+            "p",
+            { class: "question" },
+            item.title,
+            !item.fileId &&
+              h("span", { title: "Audio track missing" }, icon("circle-exclamation", { label: "Audio track missing" })),
+            item.artist && h("span", { class: "artist" }, item.artist),
+          ),
+          item.answer &&
+            h("div", {}, h("span", { class: "wa-caption-m" }, "Answer"), h("p", { class: "answer" }, item.answer)),
           renderPlayer(item),
         ]
       : [

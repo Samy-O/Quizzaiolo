@@ -43,7 +43,7 @@ test("standings add up points and share ranks", () => {
 
 test("an export can be imported, with its audio and new ids", async () => {
   const categories = [
-    { id: "c1", name: "Été", type: "music", items: [{ id: "i1", title: "T", artist: "A", fileId: "f2", fileName: "t.mp3", start: 5, end: null }] },
+    { id: "c1", name: "Été", type: "music", description: "Summer covers", items: [{ id: "i1", title: "T", artist: "A", fileId: "f2", fileName: "t.mp3", start: 5, end: null }] },
     { id: "c2", name: "History", type: "trivia", items: [{ id: "i2", question: "Q", answer: "A" }] },
   ];
   const packed = pack(categories, [
@@ -57,6 +57,7 @@ test("an export can be imported, with its audio and new ids", async () => {
   const [music, trivia] = importCategories(result.categories, new Map([["f2", "new"]]));
   assert.notEqual(music.id, "c1");
   assert.equal(music.name, "Été");
+  assert.equal(music.description, "Summer covers");
   assert.deepEqual({ ...music.items[0], id: 0 }, { id: 0, title: "T", artist: "A", fileId: "new", fileName: "t.mp3", start: 5, end: null });
   assert.equal(trivia.items[0].answer, "A");
 });
