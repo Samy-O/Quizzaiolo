@@ -143,26 +143,6 @@ function renderEntry(app, entries, entry) {
   return h(
     "section",
     { class: "card wa-stack wa-gap-l" },
-    h("span", { class: "wa-caption-m" }, `${category.name} · ${index + 1} of ${category.items.length}`),
-    music && category.description && h("p", { class: "wa-caption-m" }, category.description),
-    music
-      ? [
-          h(
-            "p",
-            { class: "question" },
-            item.title,
-            !item.fileId &&
-              h("span", { title: "Audio track missing" }, icon("circle-exclamation", { label: "Audio track missing" })),
-            item.artist && h("span", { class: "artist" }, item.artist),
-          ),
-          item.answer &&
-            h("div", {}, h("span", { class: "wa-caption-m" }, "Answer"), h("p", { class: "answer" }, item.answer)),
-          renderPlayer(item),
-        ]
-      : [
-          h("p", { class: "question" }, item.question),
-          h("div", {}, h("span", { class: "wa-caption-m" }, "Answer"), h("p", { class: "answer" }, item.answer)),
-        ],
     h(
       "div",
       { class: "wa-split" },
@@ -184,6 +164,26 @@ function renderEntry(app, entries, entry) {
         icon("chevron-right", { slot: "end" }),
       ),
     ),
+    h("span", { class: "wa-caption-m" }, `${category.name} · ${index + 1} of ${category.items.length}`),
+    music && category.description && h("p", { class: "wa-caption-m" }, category.description),
+    music
+      ? [
+          h(
+            "p",
+            { class: "question" },
+            item.title,
+            !item.fileId &&
+              h("span", { title: "Audio track missing" }, icon("circle-exclamation", { label: "Audio track missing" })),
+            item.artist && h("span", { class: "artist" }, item.artist),
+          ),
+          item.answer &&
+            h("div", {}, h("span", { class: "wa-caption-m" }, "Answer"), h("p", { class: "answer" }, item.answer)),
+          renderPlayer(item),
+        ]
+      : [
+          h("p", { class: "question" }, item.question),
+          h("div", {}, h("span", { class: "wa-caption-m" }, "Answer"), h("p", { class: "answer" }, item.answer)),
+        ],
   );
 }
 
