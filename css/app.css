@@ -281,3 +281,14 @@ audio {
     order: 1;
   }
 }
+
+@media (max-width: 40rem) {
+  /* Let the mode buttons wrap below the title as a full-width row. */
+  .toolbar [role="group"] {
+    width: 100%;
+  }
+
+  .toolbar [role="group"] wa-button {
+    flex: 1;
+  }
+}
