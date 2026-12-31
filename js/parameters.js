@@ -88,7 +88,7 @@ export function renderParameters(app) {
       "div",
       { class: "wa-cluster wa-gap-xs" },
       h("span", { class: "grow" }, song.fileName || "Missing audio file"),
-      iconButton("trash", `Remove ${song.fileName}`, () => removeWaitingSong(app, waiting, song), { appearance: "plain" }),
+      iconButton("trash", `Remove ${song.fileName}`, () => removeWaitingSong(app, waiting, song), { variant: "danger" }),
     ),
   );
 
