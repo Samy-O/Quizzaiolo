@@ -27,7 +27,7 @@ export function renderParameters(app) {
     },
   });
 
-  const volumeValue = h("span", { class: "wa-caption-m volume-value" }, `${Math.round(waiting.volume * 100)}%`);
+  const volumeValue = h("span", { class: "wa-caption-s volume-value" }, `${Math.round(waiting.volume * 100)}%`);
   const volume = h("wa-slider", {
     label: "Waiting music volume",
     min: 0,
@@ -67,7 +67,7 @@ export function renderParameters(app) {
     },
     "Fade out music",
   );
-  const fadeDurationValue = h("span", { class: "wa-caption-m volume-value" }, `${fade.duration} ms`);
+  const fadeDurationValue = h("span", { class: "wa-caption-s volume-value" }, `${fade.duration} ms`);
   const fadeDuration = h("wa-slider", {
     label: "Fade out duration",
     min: 0,
@@ -99,16 +99,16 @@ export function renderParameters(app) {
   return h(
     "section",
     { class: "card parameters wa-stack wa-gap-l" },
-    h("h2", { class: "wa-heading-m" }, "Parameters"),
+    h("h2", { class: "wa-heading-l" }, "Parameters"),
     h(
       "div",
       { class: "wa-stack wa-gap-m" },
-      h("h3", { class: "wa-heading-s" }, icon("file-import"), " Backup and content"),
+      h("h3", { class: "wa-heading-m" }, icon("file-import"), " Backup and content"),
       h(
         "div",
         { class: "wa-stack wa-gap-2xs" },
-        h("h4", { class: "wa-heading-xs" }, "Full backup (.quizzaiolo)"),
-        h("p", { class: "wa-caption-m" }, "Categories, audio, teams, scores and parameters."),
+        h("h4", { class: "wa-heading-s" }, "Full backup (.quizzaiolo)"),
+        h("p", { class: "wa-caption-s" }, "Categories, audio, teams, scores and parameters."),
         h(
           "div",
           { class: "wa-cluster wa-gap-xs" },
@@ -129,8 +129,8 @@ export function renderParameters(app) {
       h(
         "div",
         { class: "wa-stack wa-gap-2xs" },
-        h("h4", { class: "wa-heading-xs" }, "JSON content"),
-        h("p", { class: "wa-caption-m" }, "Categories and questions only, without audio, teams or scores."),
+        h("h4", { class: "wa-heading-s" }, "JSON content"),
+        h("p", { class: "wa-caption-s" }, "Categories and questions only, without audio, teams or scores."),
         h(
           "div",
           { class: "wa-cluster wa-gap-xs" },
@@ -153,7 +153,7 @@ export function renderParameters(app) {
     h(
       "div",
       { class: "wa-stack wa-gap-s" },
-      h("h3", { class: "wa-heading-s" }, icon(dark ? "sun" : "moon"), " Appearance"),
+      h("h3", { class: "wa-heading-m" }, icon(dark ? "sun" : "moon"), " Appearance"),
       h(
         "div",
         { class: "wa-cluster wa-gap-xs" },
@@ -175,10 +175,10 @@ export function renderParameters(app) {
     h(
       "div",
       { class: "wa-stack wa-gap-s" },
-      h("h3", { class: "wa-heading-s" }, icon("hourglass"), " Waiting music"),
+      h("h3", { class: "wa-heading-m" }, icon("hourglass"), " Waiting music"),
       h(
         "p",
-        { class: "wa-caption-m" },
+        { class: "wa-caption-s" },
         "Background music for breaks between questions. Choose one or more songs; they play in order, and looping repeats the playlist. Use the hourglass button in Play to start or pause it. Changes are saved automatically.",
       ),
       picker,
@@ -196,7 +196,7 @@ export function renderParameters(app) {
       h("div", { class: "volume-control" }, volume, volumeValue),
       loop,
       h("wa-divider"),
-      h("h3", { class: "wa-heading-s" }, icon("music"), " Music playback"),
+      h("h3", { class: "wa-heading-m" }, icon("music"), " Music playback"),
       fadeEnabled,
       h("div", { class: "volume-control" }, fadeDuration, fadeDurationValue),
     ),
