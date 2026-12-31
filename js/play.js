@@ -103,15 +103,15 @@ function renderOverview(app, current) {
   const { categories, game } = app.state;
   return h(
     "section",
-    { class: "wa-stack wa-gap-m" },
+    { class: "wa-stack wa-gap-l" },
     categories
       .filter((category) => category.items.length)
       .map((category) =>
         h(
           "div",
-          { class: "wa-stack wa-gap-2xs" },
-          h("h2", { class: "wa-heading-xs" }, icon(TYPE_ICON[category.type]), " ", category.name),
-          category.type === "music" && category.description && h("p", { class: "wa-caption-m" }, category.description),
+          { class: "wa-stack wa-gap-xs" },
+          h("h2", { class: "wa-heading-m" }, icon(TYPE_ICON[category.type]), " ", category.name),
+          category.type === "music" && category.description && h("p", { class: "wa-caption-s" }, category.description),
           h(
             "div",
             { class: "wa-cluster wa-gap-2xs" },

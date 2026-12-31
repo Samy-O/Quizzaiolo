@@ -244,6 +244,7 @@ audio {
   min-width: 2.25rem;
   padding: var(--wa-space-2xs);
   border-color: var(--wa-color-surface-border);
+  font-size: var(--wa-font-size-s);
   font-variant-numeric: tabular-nums;
 }
 
