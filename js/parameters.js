@@ -138,6 +138,7 @@ export function renderParameters(app) {
         ),
       ),
     ),
+    h("wa-divider"),
     h(
       "div",
       { class: "wa-stack wa-gap-s" },
@@ -159,6 +160,7 @@ export function renderParameters(app) {
         ),
       ),
     ),
+    h("wa-divider"),
     h(
       "div",
       { class: "wa-stack wa-gap-s" },
@@ -182,6 +184,7 @@ export function renderParameters(app) {
       ),
       h("div", { class: "volume-control" }, volume, volumeValue),
       loop,
+      h("wa-divider"),
       h("h3", { class: "wa-heading-s" }, icon("music"), " Music playback"),
       fadeEnabled,
       h("div", { class: "volume-control" }, fadeDuration, fadeDurationValue),
