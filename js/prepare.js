@@ -71,7 +71,7 @@ function renderCategory(app, category) {
       h(
         "div",
         {},
-        h("h2", { class: "wa-heading-l" }, category.name),
+        h("h2", { class: "wa-heading-m" }, category.name),
         h("span", { class: "wa-caption-m" }, `${TYPE_LABEL[category.type]} · ${itemCount(category)}`),
         category.type === "music" && category.description && h("p", { class: "wa-caption-m" }, category.description),
       ),

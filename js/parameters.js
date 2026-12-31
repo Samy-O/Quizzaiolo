@@ -99,11 +99,11 @@ export function renderParameters(app) {
   return h(
     "section",
     { class: "card parameters wa-stack wa-gap-l" },
-    h("h2", { class: "wa-heading-l" }, "Parameters"),
+    h("h2", { class: "wa-heading-m" }, "Parameters"),
     h(
       "div",
       { class: "wa-stack wa-gap-s" },
-      h("h3", { class: "wa-heading-m" }, icon("file-import"), " Backup and content"),
+      h("h3", { class: "wa-heading-s" }, icon("file-import"), " Backup and content"),
       h(
         "p",
         { class: "wa-caption-m" },
@@ -141,7 +141,7 @@ export function renderParameters(app) {
     h(
       "div",
       { class: "wa-stack wa-gap-s" },
-      h("h3", { class: "wa-heading-m" }, icon(dark ? "sun" : "moon"), " Appearance"),
+      h("h3", { class: "wa-heading-s" }, icon(dark ? "sun" : "moon"), " Appearance"),
       h(
         "div",
         { class: "wa-cluster wa-gap-xs" },
@@ -162,7 +162,7 @@ export function renderParameters(app) {
     h(
       "div",
       { class: "wa-stack wa-gap-s" },
-      h("h3", { class: "wa-heading-m" }, icon("hourglass"), " Waiting music"),
+      h("h3", { class: "wa-heading-s" }, icon("hourglass"), " Waiting music"),
       h(
         "p",
         { class: "wa-caption-m" },
@@ -182,7 +182,7 @@ export function renderParameters(app) {
       ),
       h("div", { class: "volume-control" }, volume, volumeValue),
       loop,
-      h("h3", { class: "wa-heading-m" }, icon("music"), " Music playback"),
+      h("h3", { class: "wa-heading-s" }, icon("music"), " Music playback"),
       fadeEnabled,
       h("div", { class: "volume-control" }, fadeDuration, fadeDurationValue),
     ),
