@@ -102,20 +102,26 @@ export function renderParameters(app) {
   const hasContent = app.state.categories.length > 0;
   const hasBackup = hasContent || waitingMusicSongs(waiting).length > 0;
 
-  const paletteGroup = h(
-    "wa-radio-group",
-    {
-      label: "Color palette",
-      value: app.palette,
-      orientation: "horizontal",
-      onchange: () => {
-        app.actions.setPalette(paletteGroup.value);
-        app.render();
+  /** A selectable card naming a palette and showing its three main colors. */
+  const paletteCard = (value, name, colors) =>
+    h(
+      "button",
+      {
+        type: "button",
+        class: "palette-card",
+        "aria-pressed": String(app.palette === value),
+        onclick: () => {
+          app.actions.setPalette(value);
+          app.render();
+        },
       },
-    },
-    h("wa-radio", { value: "default", appearance: "button" }, "Default"),
-    h("wa-radio", { value: "catppuccin", appearance: "button" }, "Catppuccin Mocha"),
-  );
+      h("span", { class: "wa-heading-s" }, name),
+      h(
+        "span",
+        { class: "palette-dots" },
+        colors.map((color) => h("span", { class: "palette-dot", style: `background: ${color}` })),
+      ),
+    );
 
   return h(
     "section",
@@ -175,7 +181,12 @@ export function renderParameters(app) {
       "div",
       { class: "wa-stack wa-gap-m" },
       h("h3", { class: "wa-heading-m" }, icon(dark ? "sun" : "moon"), " Appearance"),
-      paletteGroup,
+      h(
+        "div",
+        { class: "palette-options" },
+        paletteCard("default", "Default", ["#00883c", "#ffffff", "#1b1d26"]),
+        paletteCard("catppuccin", "Catppuccin Mocha", ["#cba6f7", "#1e1e2e", "#cdd6f4"]),
+      ),
       h("p", { class: "wa-caption-s" }, "Catppuccin pairs Mocha colors in dark mode with Latte in light mode."),
       h(
         "div",

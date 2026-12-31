@@ -181,6 +181,43 @@ audio {
   width: 6rem;
 }
 
+.palette-options {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--wa-space-s);
+}
+
+.palette-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--wa-space-xs);
+  padding: var(--wa-space-s);
+  border: 1px solid var(--wa-color-surface-border);
+  border-radius: var(--wa-border-radius-m);
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+
+.palette-card[aria-pressed="true"] {
+  border-color: var(--wa-color-brand-border-loud);
+  box-shadow: 0 0 0 1px var(--wa-color-brand-border-loud);
+}
+
+.palette-dots {
+  display: flex;
+  gap: var(--wa-space-2xs);
+}
+
+.palette-dot {
+  width: 1rem;
+  height: 1rem;
+  border: 1px solid var(--wa-color-surface-border);
+  border-radius: 50%;
+}
+
 .volume-control {
   display: grid;
   grid-template-columns: minmax(0, 1fr) 3rem;
