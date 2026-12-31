@@ -1,6 +1,6 @@
 // The Parameters view: application-wide settings, starting with waiting music.
 
-import { newId } from "./model.js";
+import { newId, waitingMusicSongs } from "./model.js";
 import { deleteFile, putFile } from "./store.js";
 import { confirmDialog, h, icon, iconButton } from "./ui.js";
 
@@ -92,10 +92,73 @@ export function renderParameters(app) {
     ),
   );
 
+  const dark = document.documentElement.classList.contains("wa-dark");
+  const hasContent = app.state.categories.length > 0;
+  const hasBackup = hasContent || waitingMusicSongs(waiting).length > 0;
+
   return h(
     "section",
     { class: "card parameters wa-stack wa-gap-l" },
     h("h2", { class: "wa-heading-l" }, "Parameters"),
+    h(
+      "div",
+      { class: "wa-stack wa-gap-s" },
+      h("h3", { class: "wa-heading-m" }, icon("file-import"), " Backup and content"),
+      h(
+        "p",
+        { class: "wa-caption-m" },
+        "Full backups (.quizzaiolo) include categories, audio, teams, scores and parameters. JSON files contain categories and questions only, without audio, teams or scores.",
+      ),
+      h(
+        "div",
+        { class: "wa-cluster wa-gap-xs" },
+        h(
+          "wa-button",
+          { appearance: "outlined", onclick: () => app.actions.pickBackup() },
+          icon("file-import", { slot: "start" }),
+          "Import backup",
+        ),
+        h(
+          "wa-button",
+          { appearance: "outlined", disabled: !hasBackup, onclick: () => app.actions.exportQuiz() },
+          icon("file-export", { slot: "start" }),
+          "Export backup",
+        ),
+        h(
+          "wa-button",
+          { appearance: "outlined", onclick: () => app.actions.pickJson() },
+          icon("file-import", { slot: "start" }),
+          "Import JSON",
+        ),
+        h(
+          "wa-button",
+          { appearance: "outlined", disabled: !hasContent, onclick: () => app.actions.exportContent() },
+          icon("file-export", { slot: "start" }),
+          "Export JSON",
+        ),
+      ),
+    ),
+    h(
+      "div",
+      { class: "wa-stack wa-gap-s" },
+      h("h3", { class: "wa-heading-m" }, icon(dark ? "sun" : "moon"), " Appearance"),
+      h(
+        "div",
+        { class: "wa-cluster wa-gap-xs" },
+        h(
+          "wa-button",
+          {
+            appearance: "outlined",
+            onclick: () => {
+              app.actions.toggleTheme();
+              app.render();
+            },
+          },
+          icon(dark ? "sun" : "moon", { slot: "start" }),
+          dark ? "Switch to light mode" : "Switch to dark mode",
+        ),
+      ),
+    ),
     h(
       "div",
       { class: "wa-stack wa-gap-s" },

@@ -24,10 +24,6 @@ p {
   border-bottom: 1px solid var(--wa-color-surface-border);
 }
 
-.toolbar-actions {
-  margin-inline-start: auto;
-}
-
 #notice {
   margin: var(--wa-space-m) var(--wa-space-l) 0;
 }

@@ -31,11 +31,6 @@ const app = {
       button.setAttribute("appearance", active ? "accent" : "plain");
       button.setAttribute("aria-pressed", String(active));
     }
-    $("export").toggleAttribute(
-      "disabled",
-      !app.state.categories.length && !waitingMusicSongs(app.state.parameters.waitingMusic).length,
-    );
-    $("export-json").toggleAttribute("disabled", !app.state.categories.length);
     // Drawing replaces the buttons, so give the focus back to the one that was pressed.
     const again = focused && document.querySelector(`[data-key="${CSS.escape(focused)}"]`);
     if (again) Promise.resolve(again.updateComplete).then(() => again.focus());
@@ -131,9 +126,6 @@ async function importContent(file) {
 function setTheme(dark) {
   document.documentElement.classList.toggle("wa-dark", dark);
   document.documentElement.classList.toggle("wa-light", !dark);
-  const icon = $("theme").querySelector("wa-icon");
-  icon.setAttribute("name", dark ? "sun" : "moon");
-  icon.setAttribute("label", dark ? "Switch to light mode" : "Switch to dark mode");
 }
 
 for (const button of document.querySelectorAll("[data-mode]")) {
@@ -142,10 +134,19 @@ for (const button of document.querySelectorAll("[data-mode]")) {
     app.render();
   });
 }
-$("export").addEventListener("click", exportQuiz);
-$("export-json").addEventListener("click", exportContent);
-$("import").addEventListener("click", () => $("import-file").click());
-$("import-json").addEventListener("click", () => $("import-json-file").click());
+// Actions used by the Parameters view.
+app.actions = {
+  exportQuiz,
+  exportContent,
+  pickBackup: () => $("import-file").click(),
+  pickJson: () => $("import-json-file").click(),
+  toggleTheme: () => {
+    const dark = !document.documentElement.classList.contains("wa-dark");
+    localStorage.setItem("quizzaiolo-theme", dark ? "dark" : "light");
+    setTheme(dark);
+  },
+};
+
 $("import-file").addEventListener("change", (event) => {
   const [file] = event.target.files;
   event.target.value = ""; // so the same file can be picked again
@@ -155,11 +156,6 @@ $("import-json-file").addEventListener("change", (event) => {
   const [file] = event.target.files;
   event.target.value = ""; // so the same file can be picked again
   if (file) importContent(file);
-});
-$("theme").addEventListener("click", () => {
-  const dark = !document.documentElement.classList.contains("wa-dark");
-  localStorage.setItem("quizzaiolo-theme", dark ? "dark" : "light");
-  setTheme(dark);
 });
 document.addEventListener("keydown", (event) => {
   if (mode === "play") playShortcut(app, event);
