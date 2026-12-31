@@ -102,7 +102,7 @@ export function renderParameters(app) {
   const hasContent = app.state.categories.length > 0;
   const hasBackup = hasContent || waitingMusicSongs(waiting).length > 0;
 
-  /** A selectable card naming a palette and showing its three main colors. */
+  /** A selectable card naming a palette and showing its main colors and card background. */
   const paletteCard = (value, name, colors) =>
     h(
       "button",
@@ -119,7 +119,9 @@ export function renderParameters(app) {
       h(
         "span",
         { class: "palette-dots" },
-        colors.map((color) => h("span", { class: "palette-dot", style: `background: ${color}` })),
+        [...colors, "var(--wa-color-surface-raised)"].map((color) =>
+          h("span", { class: "palette-dot", style: `background: ${color}` }),
+        ),
       ),
     );
 
