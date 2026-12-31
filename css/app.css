@@ -164,6 +164,20 @@ audio {
   max-width: 44rem;
 }
 
+.parameters h2 {
+  margin-bottom: var(--wa-space-xs);
+}
+
+.parameters h3 {
+  margin-top: var(--wa-space-xs);
+  margin-bottom: var(--wa-space-2xs);
+}
+
+.parameters h4 {
+  margin-top: var(--wa-space-2xs);
+  margin-bottom: var(--wa-space-2xs);
+}
+
 .volume-control {
   display: grid;
   grid-template-columns: minmax(0, 1fr) 3rem;
