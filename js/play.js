@@ -143,6 +143,7 @@ function renderEntry(app, entries, entry) {
   return h(
     "section",
     { class: "card wa-stack wa-gap-l" },
+    h("span", { class: "wa-caption-m" }, `${category.name} · ${index + 1} of ${category.items.length}`),
     h(
       "div",
       { class: "wa-split" },
@@ -164,7 +165,6 @@ function renderEntry(app, entries, entry) {
         icon("chevron-right", { slot: "end" }),
       ),
     ),
-    h("span", { class: "wa-caption-m" }, `${category.name} · ${index + 1} of ${category.items.length}`),
     music && category.description && h("p", { class: "wa-caption-m" }, category.description),
     music
       ? [
