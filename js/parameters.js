@@ -102,6 +102,21 @@ export function renderParameters(app) {
   const hasContent = app.state.categories.length > 0;
   const hasBackup = hasContent || waitingMusicSongs(waiting).length > 0;
 
+  const paletteGroup = h(
+    "wa-radio-group",
+    {
+      label: "Color palette",
+      value: app.palette,
+      orientation: "horizontal",
+      onchange: () => {
+        app.actions.setPalette(paletteGroup.value);
+        app.render();
+      },
+    },
+    h("wa-radio", { value: "default", appearance: "button" }, "Default"),
+    h("wa-radio", { value: "catppuccin", appearance: "button" }, "Catppuccin Mocha"),
+  );
+
   return h(
     "section",
     { class: "card parameters wa-stack wa-gap-l" },
@@ -160,6 +175,8 @@ export function renderParameters(app) {
       "div",
       { class: "wa-stack wa-gap-m" },
       h("h3", { class: "wa-heading-m" }, icon(dark ? "sun" : "moon"), " Appearance"),
+      paletteGroup,
+      h("p", { class: "wa-caption-s" }, "Catppuccin pairs Mocha colors in dark mode with Latte in light mode."),
       h(
         "div",
         { class: "wa-cluster wa-gap-xs" },

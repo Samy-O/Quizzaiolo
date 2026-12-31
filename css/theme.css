@@ -11,3 +11,98 @@
   --wa-font-family-heading: var(--wa-font-family-body);
   --wa-font-family-code: "JetBrains Mono", ui-monospace, "Cascadia Code", Consolas, monospace;
 }
+
+/* Color palettes. The default is Web Awesome's green; .wa-palette-catppuccin pairs
+ * Catppuccin Mocha (dark mode) with Catppuccin Latte (light mode). These rules are
+ * unlayered, so they win over the theme's layered semantic tokens. Hue scales stay
+ * untouched so tokens this file does not override keep working. */
+
+.wa-palette-catppuccin.wa-light {
+  --wa-color-surface-default: #eff1f5; /* base */
+  --wa-color-surface-raised: #ffffff;
+  --wa-color-surface-lowered: #dce0e8; /* crust */
+  --wa-color-surface-border: #ccd0da; /* surface0 */
+
+  --wa-color-text-normal: #4c4f69; /* text */
+  --wa-color-text-quiet: #6c6f85; /* subtext0 */
+  --wa-color-text-link: #1e66f5; /* blue */
+
+  --wa-color-brand-fill-quiet: color-mix(in srgb, #8839ef 8%, #eff1f5);
+  --wa-color-brand-fill-normal: color-mix(in srgb, #8839ef 16%, #eff1f5);
+  --wa-color-brand-fill-loud: #8839ef; /* mauve */
+  --wa-color-brand-border-quiet: color-mix(in srgb, #8839ef 25%, #eff1f5);
+  --wa-color-brand-border-normal: color-mix(in srgb, #8839ef 45%, #eff1f5);
+  --wa-color-brand-border-loud: #8839ef;
+  --wa-color-brand-on-quiet: #8839ef;
+  --wa-color-brand-on-normal: #8839ef;
+  --wa-color-brand-on-loud: #ffffff;
+
+  --wa-color-focus: #8839ef;
+
+  --wa-color-danger-fill-quiet: color-mix(in srgb, #d20f39 8%, #eff1f5);
+  --wa-color-danger-fill-normal: color-mix(in srgb, #d20f39 16%, #eff1f5);
+  --wa-color-danger-fill-loud: #d20f39; /* red */
+  --wa-color-danger-border-quiet: color-mix(in srgb, #d20f39 25%, #eff1f5);
+  --wa-color-danger-border-normal: color-mix(in srgb, #d20f39 45%, #eff1f5);
+  --wa-color-danger-border-loud: #d20f39;
+  --wa-color-danger-on-quiet: #d20f39;
+  --wa-color-danger-on-normal: #d20f39;
+  --wa-color-danger-on-loud: #ffffff;
+
+  --wa-color-neutral-fill-quiet: #e6e9ef; /* mantle */
+  --wa-color-neutral-fill-normal: #dce0e8; /* crust */
+  --wa-color-neutral-fill-loud: #6c6f85; /* subtext0 */
+  --wa-color-neutral-border-quiet: #ccd0da; /* surface0 */
+  --wa-color-neutral-border-normal: #bcc0cc; /* surface1 */
+  --wa-color-neutral-border-loud: #9ca0b0; /* overlay0 */
+  --wa-color-neutral-on-quiet: #6c6f85;
+  --wa-color-neutral-on-normal: #4c4f69;
+  --wa-color-neutral-on-loud: #ffffff;
+
+  --wa-color-overlay-modal: color-mix(in srgb, #4c4f69 50%, transparent);
+}
+
+.wa-palette-catppuccin.wa-dark {
+  --wa-color-surface-default: #1e1e2e; /* base */
+  --wa-color-surface-raised: #313244; /* surface0 */
+  --wa-color-surface-lowered: #11111b; /* crust */
+  --wa-color-surface-border: #45475a; /* surface1 */
+
+  --wa-color-text-normal: #cdd6f4; /* text */
+  --wa-color-text-quiet: #a6adc8; /* subtext0 */
+  --wa-color-text-link: #89b4fa; /* blue */
+
+  --wa-color-brand-fill-quiet: color-mix(in srgb, #cba6f7 12%, #1e1e2e);
+  --wa-color-brand-fill-normal: color-mix(in srgb, #cba6f7 22%, #1e1e2e);
+  --wa-color-brand-fill-loud: #cba6f7; /* mauve */
+  --wa-color-brand-border-quiet: color-mix(in srgb, #cba6f7 30%, #1e1e2e);
+  --wa-color-brand-border-normal: color-mix(in srgb, #cba6f7 50%, #1e1e2e);
+  --wa-color-brand-border-loud: #cba6f7;
+  --wa-color-brand-on-quiet: #cba6f7;
+  --wa-color-brand-on-normal: #cba6f7;
+  --wa-color-brand-on-loud: #1e1e2e;
+
+  --wa-color-focus: #cba6f7;
+
+  --wa-color-danger-fill-quiet: color-mix(in srgb, #f38ba8 12%, #1e1e2e);
+  --wa-color-danger-fill-normal: color-mix(in srgb, #f38ba8 22%, #1e1e2e);
+  --wa-color-danger-fill-loud: #f38ba8; /* red */
+  --wa-color-danger-border-quiet: color-mix(in srgb, #f38ba8 30%, #1e1e2e);
+  --wa-color-danger-border-normal: color-mix(in srgb, #f38ba8 50%, #1e1e2e);
+  --wa-color-danger-border-loud: #f38ba8;
+  --wa-color-danger-on-quiet: #f38ba8;
+  --wa-color-danger-on-normal: #f38ba8;
+  --wa-color-danger-on-loud: #1e1e2e;
+
+  --wa-color-neutral-fill-quiet: #313244; /* surface0 */
+  --wa-color-neutral-fill-normal: #45475a; /* surface1 */
+  --wa-color-neutral-fill-loud: #585b70; /* surface2 */
+  --wa-color-neutral-border-quiet: #45475a;
+  --wa-color-neutral-border-normal: #585b70;
+  --wa-color-neutral-border-loud: #6c7086; /* overlay0 */
+  --wa-color-neutral-on-quiet: #a6adc8;
+  --wa-color-neutral-on-normal: #cdd6f4;
+  --wa-color-neutral-on-loud: #cdd6f4;
+
+  --wa-color-overlay-modal: color-mix(in srgb, #11111b 60%, transparent);
+}

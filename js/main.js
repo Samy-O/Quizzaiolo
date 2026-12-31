@@ -18,6 +18,7 @@ const views = { prepare: renderPrepare, play: renderPlay, parameters: renderPara
 
 const app = {
   state: emptyState(),
+  palette: "default",
 
   render() {
     const focused = document.activeElement?.dataset.key;
@@ -129,6 +130,11 @@ function setTheme(dark) {
   document.documentElement.classList.toggle("wa-light", !dark);
 }
 
+function setPalette(palette) {
+  // Hue scales stay in place so tokens the palette does not override keep working.
+  document.documentElement.classList.toggle("wa-palette-catppuccin", palette === "catppuccin");
+}
+
 for (const button of document.querySelectorAll("[data-mode]")) {
   button.addEventListener("click", () => {
     mode = button.dataset.mode;
@@ -145,6 +151,11 @@ app.actions = {
     const dark = !document.documentElement.classList.contains("wa-dark");
     localStorage.setItem("quizzaiolo-theme", dark ? "dark" : "light");
     setTheme(dark);
+  },
+  setPalette: (palette) => {
+    app.palette = palette;
+    localStorage.setItem("quizzaiolo-palette", palette);
+    setPalette(palette);
   },
 };
 
@@ -168,6 +179,8 @@ otherTabs.addEventListener("message", async () => {
 
 const theme = localStorage.getItem("quizzaiolo-theme");
 setTheme(theme ? theme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches);
+app.palette = localStorage.getItem("quizzaiolo-palette") === "catppuccin" ? "catppuccin" : "default";
+setPalette(app.palette);
 await app.attempt("Could not open the saved quiz", async () => {
   app.state = normalizeState(await loadState());
 });
