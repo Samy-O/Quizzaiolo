@@ -98,7 +98,7 @@ export function renderParameters(app) {
 
   return h(
     "section",
-    { class: "card parameters wa-stack wa-gap-xl" },
+    { class: "card parameters wa-stack wa-gap-l" },
     h("h2", { class: "wa-heading-l" }, "Parameters"),
     h(
       "div",
