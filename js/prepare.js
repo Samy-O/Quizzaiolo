@@ -133,21 +133,25 @@ function renderItem(app, category, item, position) {
       ),
       h("div", { class: "wa-caption-m" }, details),
     ),
-    iconButton("arrow-up", `Move up: ${name}`, () => shift(-1), {
-      "data-key": `up-${item.id}`,
-      disabled: position === 0,
-    }),
-    iconButton("arrow-down", `Move down: ${name}`, () => shift(1), {
-      "data-key": `down-${item.id}`,
-      disabled: position === category.items.length - 1,
-    }),
-    iconButton("pen", `Edit: ${name}`, () => (music ? editTrack(app, item) : editQuestion(app, category, item))),
-    iconButton("trash", `Delete: ${name}`, () =>
-      confirmDialog(music ? "Delete track" : "Delete question", `Delete “${name}”?`, "Delete", async () => {
-        category.items.splice(category.items.indexOf(item), 1);
-        await app.commit();
-        if (item.fileId) await deleteFile(item.fileId);
+    h(
+      "div",
+      { class: "row-actions wa-cluster wa-gap-2xs" },
+      iconButton("arrow-up", `Move up: ${name}`, () => shift(-1), {
+        "data-key": `up-${item.id}`,
+        disabled: position === 0,
       }),
+      iconButton("arrow-down", `Move down: ${name}`, () => shift(1), {
+        "data-key": `down-${item.id}`,
+        disabled: position === category.items.length - 1,
+      }),
+      iconButton("pen", `Edit: ${name}`, () => (music ? editTrack(app, item) : editQuestion(app, category, item))),
+      iconButton("trash", `Delete: ${name}`, () =>
+        confirmDialog(music ? "Delete track" : "Delete question", `Delete “${name}”?`, "Delete", async () => {
+          category.items.splice(category.items.indexOf(item), 1);
+          await app.commit();
+          if (item.fileId) await deleteFile(item.fileId);
+        }),
+      ),
     ),
   );
 }

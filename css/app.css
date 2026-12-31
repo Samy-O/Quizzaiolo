@@ -102,6 +102,22 @@ p {
   border-bottom: 1px solid var(--wa-color-surface-border);
 }
 
+.row-actions {
+  opacity: 0.55;
+  transition: opacity 120ms ease-in-out;
+}
+
+.items li:hover .row-actions,
+.items li:focus-within .row-actions {
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .row-actions {
+    transition: none;
+  }
+}
+
 .number {
   width: 2rem;
   color: var(--wa-color-text-quiet);
