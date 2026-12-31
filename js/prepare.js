@@ -87,7 +87,7 @@ function renderCategory(app, category) {
           disabled: index === categories.length - 1,
         }),
         iconButton("pen", "Rename category", () => renameCategory(app, category)),
-        iconButton("trash", "Delete category", () => removeCategory(app, category)),
+        iconButton("trash", "Delete category", () => removeCategory(app, category), { variant: "danger" }),
       ),
     ),
     category.items.length > 0 &&
@@ -151,7 +151,7 @@ function renderItem(app, category, item, position) {
           await app.commit();
           if (item.fileId) await deleteFile(item.fileId);
         }),
-      ),
+      { variant: "danger" }),
     ),
   );
 }
