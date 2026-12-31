@@ -54,34 +54,40 @@ export function renderParameters(app) {
     "Loop waiting music playlist",
   );
 
-  const fadeEnabled = h(
-    "wa-checkbox",
-    {
-      checked: fade.enabled,
-      "data-key": "fade-enabled",
+  /** A checkbox and a compact millisecond input for one fade direction. */
+  const fadeControl = (settings, key, label) => {
+    const duration = h("wa-input", {
+      type: "number",
+      size: "s",
+      class: "fade-duration",
+      min: 0,
+      max: 5000,
+      step: 100,
+      value: settings.duration,
+      disabled: !settings.enabled,
+      "data-key": `${key}-duration`,
+      "aria-label": `${label} duration in milliseconds`,
       onchange: () => {
-        fade.enabled = fadeEnabled.checked;
-        fadeDuration.disabled = !fade.enabled;
+        const value = Number(duration.value);
+        if (Number.isFinite(value) && value >= 0 && value <= 5000) settings.duration = value;
         return app.commit();
       },
-    },
-    "Fade out music",
-  );
-  const fadeDurationValue = h("span", { class: "wa-caption-s volume-value" }, `${fade.duration} ms`);
-  const fadeDuration = h("wa-slider", {
-    label: "Fade out duration",
-    min: 0,
-    max: 5000,
-    step: 100,
-    value: fade.duration,
-    "data-key": "fade-duration",
-    oninput: () => {
-      fade.duration = Number(fadeDuration.value);
-      fadeDurationValue.textContent = `${fadeDuration.value} ms`;
-    },
-    onchange: () => app.commit(),
-  });
-  fadeDuration.disabled = !fade.enabled;
+    });
+    const enabled = h(
+      "wa-checkbox",
+      {
+        checked: settings.enabled,
+        "data-key": `${key}-enabled`,
+        onchange: () => {
+          settings.enabled = enabled.checked;
+          duration.disabled = !settings.enabled;
+          return app.commit();
+        },
+      },
+      label,
+    );
+    return h("div", { class: "wa-cluster wa-gap-xs" }, enabled, duration, h("span", { class: "wa-caption-s" }, "ms"));
+  };
 
   const songRows = waiting.songs.map((song) =>
     h(
@@ -201,8 +207,12 @@ export function renderParameters(app) {
       "div",
       { class: "wa-stack wa-gap-m" },
       h("h3", { class: "wa-heading-m" }, icon("music"), " Music playback"),
-      fadeEnabled,
-      h("div", { class: "volume-control" }, fadeDuration, fadeDurationValue),
+      h(
+        "div",
+        { class: "wa-cluster wa-gap-l" },
+        fadeControl(fade, "fade-out", "Fade out"),
+        fadeControl(app.state.parameters.fadeIn, "fade-in", "Fade in"),
+      ),
     ),
   );
 }

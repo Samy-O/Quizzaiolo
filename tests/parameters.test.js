@@ -12,6 +12,7 @@ test("older saved states gain waiting-music defaults without losing quiz data", 
   assert.deepEqual(state.parameters, {
     waitingMusic: { songs: [], volume: 0.5, loop: true },
     fadeOut: { enabled: true, duration: 800 },
+    fadeIn: { enabled: false, duration: 800 },
   });
 
   const partial = normalizeState({ parameters: { waitingMusic: { fileId: "f", fileName: "old.mp3", volume: 0.2 } } });
@@ -24,6 +25,14 @@ test("older saved states gain waiting-music defaults without losing quiz data", 
 
   const custom = normalizeState({ parameters: { fadeOut: { enabled: false, duration: 1250 } } });
   assert.deepEqual(custom.parameters.fadeOut, { enabled: false, duration: 1250 });
+  assert.deepEqual(custom.parameters.fadeIn, { enabled: false, duration: 800 });
+
+  const withFadeIn = normalizeState({ parameters: { fadeIn: { enabled: true, duration: 4000 } } });
+  assert.deepEqual(withFadeIn.parameters.fadeIn, { enabled: true, duration: 4000 });
+  assert.deepEqual(normalizeState({ parameters: { fadeIn: { duration: -5 } } }).parameters.fadeIn, {
+    enabled: false,
+    duration: 0,
+  });
 });
 
 test("waiting-music import maps every file id and sanitizes settings", () => {
@@ -66,6 +75,7 @@ test("full backups round-trip waiting playlists and remain compatible with older
       loop: false,
     },
     fadeOut: { enabled: false, duration: 1250 },
+    fadeIn: { enabled: true, duration: 500 },
   };
   const packed = pack(
     [],

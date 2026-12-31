@@ -7,6 +7,7 @@ import { confirmDialog, formDialog, h, icon, iconButton } from "./ui.js";
 
 export function renderPlay(app) {
   player.configureFadeOut(app.state.parameters.fadeOut);
+  player.configureFadeIn(app.state.parameters.fadeIn);
   const entries = playlist(app.state);
   if (!entries.length) {
     player.unload();

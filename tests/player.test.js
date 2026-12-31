@@ -240,3 +240,31 @@ test("waiting music fades before advancing or stopping", async () => {
   player.unloadWaiting();
   player.configureFadeOut({ enabled: true, duration: 800 });
 });
+
+test("quiz clips fade in from the start when enabled, not on mid-clip resume", async () => {
+  files.set("fade-in-quiz", new Blob(["fade"], { type: "audio/mpeg" }));
+  player.configureFadeIn({ enabled: true, duration: 20 });
+  await player.load({ id: "fade-in", fileId: "fade-in-quiz", start: 0, end: 100 });
+  quizAudio.currentTime = 0;
+  player.toggle();
+  await flush();
+  assert.equal(quizAudio.volume, 0, "playback starts silent");
+  await wait(70);
+  assert.equal(quizAudio.volume, 1, "volume ramps back up");
+
+  quizAudio.currentTime = 50;
+  player.toggle(); // pause
+  player.toggle(); // resume mid-clip
+  await flush();
+  assert.equal(quizAudio.volume, 1, "no fade-in when resuming mid-clip");
+
+  player.configureFadeIn({ enabled: false, duration: 20 });
+  await player.load({ id: "no-fade-in", fileId: "fade-in-quiz", start: 0, end: 100 });
+  quizAudio.currentTime = 0;
+  player.toggle();
+  await flush();
+  assert.equal(quizAudio.volume, 1, "disabled fade-in leaves volume untouched");
+
+  player.unload();
+  player.configureFadeIn({ enabled: false, duration: 800 });
+});

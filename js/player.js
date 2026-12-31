@@ -1,7 +1,7 @@
 // Plays quiz clips and waiting music. Separate audio elements let either one pause the other without unloading it.
 
-import { DEFAULT_FADE_OUT_DURATION, DEFAULT_WAITING_VOLUME, normalizeFadeOut } from "./model.js";
-import { cancelFade, fadeOut, isFading } from "./fade.js";
+import { DEFAULT_FADE_IN_DURATION, DEFAULT_FADE_OUT_DURATION, DEFAULT_WAITING_VOLUME, normalizeFadeIn, normalizeFadeOut } from "./model.js";
+import { cancelFade, fadeIn, fadeOut, isFading } from "./fade.js";
 import { getFile } from "./store.js";
 
 const audio = new Audio();
@@ -18,6 +18,7 @@ let waitingListener = () => {};
 let waitingPlayRequested = false;
 let waitingFinished = false;
 let fadeSettings = { enabled: true, duration: DEFAULT_FADE_OUT_DURATION };
+let fadeInSettings = { enabled: false, duration: DEFAULT_FADE_IN_DURATION };
 
 const clipEnd = () => Math.min(item?.end ?? Infinity, audio.duration || Infinity);
 const playbackEnd = () => (pastEnd ? audio.duration || Infinity : clipEnd());
@@ -28,6 +29,15 @@ export function configureFadeOut(settings) {
   const next = normalizeFadeOut(settings);
   if (next.enabled === fadeSettings.enabled && next.duration === fadeSettings.duration) return;
   fadeSettings = next;
+  cancelFade(audio);
+  cancelFade(waitingAudio);
+}
+
+/** Applies the global fade-in setting without interrupting unchanged playback. */
+export function configureFadeIn(settings) {
+  const next = normalizeFadeIn(settings);
+  if (next.enabled === fadeInSettings.enabled && next.duration === fadeInSettings.duration) return;
+  fadeInSettings = next;
   cancelFade(audio);
   cancelFade(waitingAudio);
 }
@@ -110,6 +120,10 @@ async function play() {
   stopWaiting();
   try {
     await audio.play();
+    // Fade in only when the clip starts from its beginning, not when resuming mid-clip.
+    if (fadeInSettings.enabled && item && audio.currentTime < item.start + 0.25) {
+      fadeIn(audio, fadeInSettings.duration / 1000);
+    }
   } catch (problem) {
     if (problem.name !== "AbortError") changed(); // a pause right after play is not a problem
   }
@@ -278,6 +292,9 @@ async function playWaiting() {
   waitingPlayRequested = true;
   try {
     await waitingAudio.play();
+    if (fadeInSettings.enabled && waitingAudio.currentTime < 0.25) {
+      fadeIn(waitingAudio, fadeInSettings.duration / 1000);
+    }
   } catch (problem) {
     if (problem.name !== "AbortError") {
       waitingPlayRequested = false;

@@ -3,14 +3,16 @@
 // state = {
 //   categories: [{ id, name, type: "trivia" | "music", description?, items: [...] }],
 //   game: { teams: [{ id, name }], points: { itemId: { teamId: n } }, asked: { itemId: true }, current: itemId | null },
-//   parameters: { waitingMusic: { songs: [{ fileId, fileName }], volume, loop }, fadeOut: { enabled, duration } },
-//   fadeOut.duration is in milliseconds.
+//   parameters: { waitingMusic: { songs: [{ fileId, fileName }], volume, loop },
+//                 fadeOut: { enabled, duration }, fadeIn: { enabled, duration } },
+//   fadeOut/fadeIn.duration are in milliseconds.
 // }
 // trivia item = { id, question, answer }
 // music item  = { id, title, artist, answer?, fileId, fileName, start, end }   (seconds; end null = to the end of the track)
 
 export const DEFAULT_WAITING_VOLUME = 0.5;
 export const DEFAULT_FADE_OUT_DURATION = 800; // milliseconds
+export const DEFAULT_FADE_IN_DURATION = 800; // milliseconds
 
 export const newId = () => crypto.randomUUID();
 const text = (value) => (typeof value === "string" ? value : "");
@@ -22,6 +24,7 @@ export const emptyWaitingMusic = () => ({ songs: [], volume: DEFAULT_WAITING_VOL
 export const emptyParameters = () => ({
   waitingMusic: emptyWaitingMusic(),
   fadeOut: { enabled: true, duration: DEFAULT_FADE_OUT_DURATION },
+  fadeIn: { enabled: false, duration: DEFAULT_FADE_IN_DURATION },
 });
 
 export const emptyState = () => ({ categories: [], game: emptyGame(), parameters: emptyParameters() });
@@ -39,12 +42,13 @@ const normalizeSong = (song) => ({
 
 const volume = (value) => (Number.isFinite(value) ? Math.min(1, Math.max(0, value)) : DEFAULT_WAITING_VOLUME);
 
-export function normalizeFadeOut(value) {
-  return {
-    enabled: typeof value?.enabled === "boolean" ? value.enabled : true,
-    duration: Number.isFinite(value?.duration) ? Math.max(0, value.duration) : DEFAULT_FADE_OUT_DURATION,
-  };
-}
+const normalizeFade = (value, defaultEnabled, defaultDuration) => ({
+  enabled: typeof value?.enabled === "boolean" ? value.enabled : defaultEnabled,
+  duration: Number.isFinite(value?.duration) ? Math.max(0, value.duration) : defaultDuration,
+});
+
+export const normalizeFadeOut = (value) => normalizeFade(value, true, DEFAULT_FADE_OUT_DURATION);
+export const normalizeFadeIn = (value) => normalizeFade(value, false, DEFAULT_FADE_IN_DURATION);
 
 /** Adds newly introduced settings to state saved by an older version. */
 export function normalizeState(state) {
@@ -52,6 +56,7 @@ export function normalizeState(state) {
   if (!state) return defaults;
   const waiting = state.parameters?.waitingMusic;
   const fadeOut = state.parameters?.fadeOut;
+  const fadeIn = state.parameters?.fadeIn;
   const songs = waitingMusicSongs(waiting)
     .map(normalizeSong)
     .filter((song) => song.fileId || song.fileName);
@@ -69,6 +74,7 @@ export function normalizeState(state) {
         loop: typeof waiting?.loop === "boolean" ? waiting.loop : true,
       },
       fadeOut: normalizeFadeOut(fadeOut),
+      fadeIn: normalizeFadeIn(fadeIn),
     },
   };
 }

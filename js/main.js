@@ -1,7 +1,7 @@
 import { setIconPath } from "../vendor/webawesome/webawesome.loader.js";
 import { pack, unpack } from "./bundle.js";
 import { packContent, unpackContent } from "./content.js";
-import { emptyState, importCategories, importWaitingMusic, newId, normalizeFadeOut, normalizeState, waitingMusicSongs } from "./model.js";
+import { emptyState, importCategories, importWaitingMusic, newId, normalizeFadeIn, normalizeFadeOut, normalizeState, waitingMusicSongs } from "./model.js";
 import { renderParameters } from "./parameters.js";
 import * as player from "./player.js";
 import { playShortcut, renderPlay } from "./play.js";
@@ -111,6 +111,7 @@ async function importQuiz(file) {
     app.state.categories.push(...added);
     if (addWaiting) app.state.parameters.waitingMusic = importWaitingMusic(waiting, fileIds);
     if (parameters?.fadeOut) app.state.parameters.fadeOut = normalizeFadeOut(parameters.fadeOut);
+    if (parameters?.fadeIn) app.state.parameters.fadeIn = normalizeFadeIn(parameters.fadeIn);
   });
   if (done) await app.commit();
 }
