@@ -98,7 +98,7 @@ export function renderParameters(app) {
 
   return h(
     "section",
-    { class: "card parameters wa-stack wa-gap-l" },
+    { class: "card parameters wa-stack wa-gap-xl" },
     h("h2", { class: "wa-heading-l" }, "Parameters"),
     h(
       "div",
@@ -106,7 +106,7 @@ export function renderParameters(app) {
       h("h3", { class: "wa-heading-m" }, icon("file-import"), " Backup and content"),
       h(
         "div",
-        { class: "wa-stack wa-gap-2xs" },
+        { class: "wa-stack wa-gap-xs" },
         h("h4", { class: "wa-heading-s" }, "Full backup (.quizzaiolo)"),
         h("p", { class: "wa-caption-s" }, "Categories, audio, teams, scores and parameters."),
         h(
@@ -128,7 +128,7 @@ export function renderParameters(app) {
       ),
       h(
         "div",
-        { class: "wa-stack wa-gap-2xs" },
+        { class: "wa-stack wa-gap-xs" },
         h("h4", { class: "wa-heading-s" }, "JSON content"),
         h("p", { class: "wa-caption-s" }, "Categories and questions only, without audio, teams or scores."),
         h(
@@ -152,7 +152,7 @@ export function renderParameters(app) {
     h("wa-divider"),
     h(
       "div",
-      { class: "wa-stack wa-gap-s" },
+      { class: "wa-stack wa-gap-m" },
       h("h3", { class: "wa-heading-m" }, icon(dark ? "sun" : "moon"), " Appearance"),
       h(
         "div",
@@ -174,7 +174,7 @@ export function renderParameters(app) {
     h("wa-divider"),
     h(
       "div",
-      { class: "wa-stack wa-gap-s" },
+      { class: "wa-stack wa-gap-m" },
       h("h3", { class: "wa-heading-m" }, icon("hourglass"), " Waiting music"),
       h(
         "p",
@@ -182,7 +182,7 @@ export function renderParameters(app) {
         "Background music for breaks between questions. Choose one or more songs; they play in order, and looping repeats the playlist. Use the hourglass button in Play to start or pause it. Changes are saved automatically.",
       ),
       picker,
-      h("div", { class: "wa-stack wa-gap-2xs" }, songRows.length ? songRows : h("span", { class: "grow" }, "No audio files selected.")),
+      h("div", { class: "wa-stack wa-gap-xs" }, songRows.length ? songRows : h("span", { class: "grow" }, "No audio files selected.")),
       h(
         "div",
         { class: "wa-cluster wa-gap-xs" },
@@ -195,7 +195,11 @@ export function renderParameters(app) {
       ),
       h("div", { class: "volume-control" }, volume, volumeValue),
       loop,
-      h("wa-divider"),
+    ),
+    h("wa-divider"),
+    h(
+      "div",
+      { class: "wa-stack wa-gap-m" },
       h("h3", { class: "wa-heading-m" }, icon("music"), " Music playback"),
       fadeEnabled,
       h("div", { class: "volume-control" }, fadeDuration, fadeDurationValue),
